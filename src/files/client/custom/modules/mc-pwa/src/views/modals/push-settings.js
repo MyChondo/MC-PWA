@@ -52,7 +52,15 @@ define(['views/modal'], (Dep) => {
                 <input type="checkbox" data-role="show-text" {{#if showText}}checked{{/if}}>
                 <strong>{{translate 'Show notification text' category='labels'}}</strong>
             </label></div>
-            <div class="text-muted small margin-bottom">{{translate 'showTextHint' category='labels'}}</div>
+            <div class="text-muted small">{{translate 'showTextHint' category='labels'}}</div>
+            <details class="small margin-bottom" style="margin-top: 6px">
+                <summary style="cursor: pointer">{{translate 'showTextHelpTitle' category='labels'}}</summary>
+                <ul class="text-muted" style="padding-left: 18px; margin: 6px 0 0">
+                    <li><strong>Android:</strong> {{translate 'showTextHelpAndroid' category='labels'}}</li>
+                    <li><strong>iPhone:</strong> {{translate 'showTextHelpIphone' category='labels'}}</li>
+                </ul>
+                <div class="text-muted" style="margin-top: 4px">{{translate 'showTextHelpNote' category='labels'}}</div>
+            </details>
             <hr>
             <div class="checkbox"><label>
                 <input type="checkbox" data-role="quiet-enabled" {{#if quietEnabled}}checked{{/if}}>
