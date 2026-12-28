@@ -69,4 +69,30 @@ class CleanupTest extends TestCase
     {
         $this->assertNull(Cleanup::getIdleCutoff(0, time()));
     }
+
+    /**
+     * @return array<string, array{array<string, mixed>, bool}>
+     */
+    public static function renewProvider(): array
+    {
+        return [
+            'all on' => [['pwaEnabled' => true, 'pwaPushEnabled' => true, 'pwaSubscriptionsEnabled' => true], true],
+            'subscriptions setting never saved' => [['pwaEnabled' => true, 'pwaPushEnabled' => true], true],
+            'subscriptions off' => [['pwaEnabled' => true, 'pwaPushEnabled' => true, 'pwaSubscriptionsEnabled' => false], false],
+            'push off' => [['pwaEnabled' => true, 'pwaPushEnabled' => false], false],
+            'pwa off' => [['pwaEnabled' => false, 'pwaPushEnabled' => true], false],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('renewProvider')]
+    public function testIdleRuleIsSkippedWhileDevicesCannotRenew(array $values, bool $expected): void
+    {
+        $config = $this->createStub(Config::class);
+        $config->method('get')->willReturnCallback(fn (string $name) => $values[$name] ?? null);
+
+        $this->assertSame($expected, Cleanup::canDevicesRenew($config));
+    }
 }

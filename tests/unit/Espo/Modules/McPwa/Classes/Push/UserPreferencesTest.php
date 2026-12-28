@@ -4,7 +4,11 @@ namespace tests\unit\Espo\Modules\McPwa\Classes\Push;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Espo\Core\Utils\Config;
+use Espo\Entities\User;
 use Espo\Modules\McPwa\Classes\Push\UserPreferences;
+use Espo\ORM\Entity;
+use Espo\ORM\EntityManager;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -39,5 +43,43 @@ class UserPreferencesTest extends TestCase
         $now = new DateTimeImmutable($utc, new DateTimeZone('UTC'));
 
         $this->assertSame($expected, UserPreferences::isQuietTime($start, $end, $zone, $now));
+    }
+
+    /**
+     * @return array<string, array{?bool, bool}>
+     */
+    public static function showTextProvider(): array
+    {
+        return [
+            'never set' => [null, false],
+            'off' => [false, false],
+            'on' => [true, true],
+        ];
+    }
+
+    #[DataProvider('showTextProvider')]
+    public function testShowTextIsOffUnlessTheUserTurnedItOn(?bool $value, bool $expected): void
+    {
+        $preferences = $this->createStub(Entity::class);
+        $preferences->method('get')->willReturnCallback(fn (string $name) => $name === 'pwaPushShowText' ? $value : null);
+
+        $entityManager = $this->createStub(EntityManager::class);
+        $entityManager->method('getEntityById')->willReturn($preferences);
+
+        $user = $this->createStub(User::class);
+        $user->method('getId')->willReturn('user-1');
+
+        $this->assertSame($expected, (new UserPreferences($entityManager, $this->createStub(Config::class)))->showText($user));
+    }
+
+    public function testShowTextIsOffWithoutPreferencesRecord(): void
+    {
+        $entityManager = $this->createStub(EntityManager::class);
+        $entityManager->method('getEntityById')->willReturn(null);
+
+        $user = $this->createStub(User::class);
+        $user->method('getId')->willReturn('user-1');
+
+        $this->assertFalse((new UserPreferences($entityManager, $this->createStub(Config::class)))->showText($user));
     }
 }

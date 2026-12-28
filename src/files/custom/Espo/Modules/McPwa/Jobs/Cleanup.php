@@ -43,7 +43,8 @@ class Cleanup implements JobDataLess
 
         // A browser in use renews its row when the CRM is opened (at most every 12 hours),
         // so a row that was not renewed belongs to a device that is not used.
-        $idleCutoff = self::getIdleCutoff($maxIdleDays, time());
+        // While subscribing is off no device can renew its row, so no row is idle because of the device.
+        $idleCutoff = self::canDevicesRenew($this->config) ? self::getIdleCutoff($maxIdleDays, time()) : null;
 
         if ($idleCutoff !== null) {
             $this->delete('PwaSubscription', ['modifiedAt<' => $idleCutoff]);
@@ -66,6 +67,16 @@ class Cleanup implements JobDataLess
         if ($hashed > 0) {
             $this->log->info("McPwa cleanup: set the endpoint hash on $hashed PwaSubscription record(s).");
         }
+    }
+
+    /**
+     * Whether devices can renew their subscriptions now: the PWA, push and new subscriptions are all on.
+     */
+    public static function canDevicesRenew(Config $config): bool
+    {
+        return (bool) $config->get('pwaEnabled') &&
+            (bool) $config->get('pwaPushEnabled') &&
+            ($config->get('pwaSubscriptionsEnabled') ?? true);
     }
 
     /**

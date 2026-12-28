@@ -70,6 +70,7 @@ Open **Administration → PWA → PWA Settings**.
 | Installation Statistics Enabled | Anonymous install statistics. Off by default. |
 | Installation Retention (days) | Install records not seen for this long are deleted by the daily cleanup. 0 keeps them forever. Default 365. |
 | Push Subscriptions Enabled | Lets devices register for push. On by default. When off, no new subscriptions are saved; existing ones stay. |
+| Subscription Idle Limit (days) | A subscription of a device that has not opened the app for this many days is removed by the daily cleanup. 0 turns the removal off. Default 7. The rule does not run while push or new subscriptions are switched off. |
 | Max Delivery Failures | A subscription is removed after this many failed deliveries in a row. 0 turns the removal off. Default 10. |
 
 The **PWA** section of the Administration page also has two lists: **PWA Installations** (the anonymous statistics) and **PWA Push Subscriptions**. Each subscription shows its last successful delivery, last error and number of failures in a row.
@@ -87,8 +88,8 @@ The buttons on the settings page are *Send Test Push*, *Diagnostics* and *Rotate
 
 ## Security
 
-- **Shared devices.** A push subscription belongs to the browser, not to the login session. The app unsubscribes the device when a user logs out. If a session just expires, the device keeps receiving the old user's notifications until someone logs out there, another user opens the app there, or an admin deletes the subscription. On shared computers always use *Log Out*.
-- **What a notification shows.** A push message can contain record names, email subjects and a short part of a stream post (only what the user may read). The operating system may show it on the lock screen. If a device is lost, delete the user's rows in *PWA Push Subscriptions*.
+- **Shared devices.** A push subscription belongs to the browser, not to the login session. The app unsubscribes the device when a user logs out. If a session just expires, the device keeps its subscription, but the notifications show only "New notification" without text until the user signs in again. The subscription is removed after a manual logout, when another user opens the app there, when an admin deletes it or the user is deactivated, and after the *Subscription Idle Limit* (7 days by default) without opening the app. On shared computers always use *Log Out*.
+- **What a notification shows.** By default a push message says only "New notification". If a user turns on *Show the text of notifications on all my devices* in the push settings, it can contain record names, email subjects and a short part of a stream post (only what the user may read), and the operating system may show it on the lock screen while the session on the device is alive. If a device is lost, delete the user's rows in *PWA Push Subscriptions*.
 - **Public files.** The web manifest and the client config are public, because browsers fetch them without a login. They contain the app name, colors, language, enabled PWA features, the public push key and your *Quick Create* entity types (as shortcuts). Do not give confidential names to those entities.
 - **Keys.** The private push key is kept in the internal config and is never sent through the API. It is created per installation; no secrets are stored in the repository.
 - **Privacy.** Install statistics are anonymous and off by default. Push subscriptions can be switched off separately. At most 5000 install records are kept.
