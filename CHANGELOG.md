@@ -5,7 +5,7 @@
 ## 1.4.1
 
 ### Added
-- Update notifications: the administration panel shows "New PWA version … is available" when a newer version is released, as for official extensions. The manifest has `checkVersionUrl`; once a day EspoCRM requests `https://bshumylo.github.io/MC-PWA/release/latest/?name=PWA`. The request sends only the extension name. The EspoCRM setting *Show notification when new versions of extensions are available* (Administration → Notifications) turns the check off. It works after this version is installed; the first notification comes with the next release.
+- Update notifications: the administration panel shows "New PWA version … is available" when a newer version is released, as for official extensions. The manifest has `checkVersionUrl`; once a day EspoCRM requests `https://mychondo.github.io/MC-PWA/release/latest/?name=PWA`. The request sends only the extension name. The EspoCRM setting *Show notification when new versions of extensions are available* (Administration → Notifications) turns the check off. It works after this version is installed; the first notification comes with the next release.
 
 ### Development
 - `build.js` adds `checkVersionUrl` from `extension.json` to the manifest in the ZIP; the template does not copy this key. CI and the release workflow check that the ZIP manifest has it.
