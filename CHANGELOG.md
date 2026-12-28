@@ -3,6 +3,10 @@
 ## Unreleased
 
 ### Changed
+- **The text of a notification stays off the device by default.** Push messages say only "New notification", so nothing is shown on a locked screen. Each user can turn the text on in the push settings ("Show the text of notifications on this device"). With the text on, the device shows it only while the session is alive: after the session has ended (for example an automatic logout), the service worker shows "New notification" again. New server endpoint `GET /McPwa/session` (answers 200 with a valid session) is used for this check.
+- Subscriptions are removed by the daily cleanup when a device has not opened the CRM for 7 days (new administration setting *Subscription Idle Limit (days)*, 0 turns it off). A lost or unused device stops receiving notifications by itself. The device subscribes again when the CRM is opened.
+
+### Changed
 - Do-not-disturb hours in the push settings are chosen in two lists (hours 00-23, minutes in steps of 5), so they are always shown in the 24-hour format. Before, the time field followed the language of the browser and could show AM/PM, which made 12:00 PM (noon) easy to take for midnight.
 
 ## 1.4.3

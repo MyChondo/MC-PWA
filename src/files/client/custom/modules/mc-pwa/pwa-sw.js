@@ -12,6 +12,33 @@ self.addEventListener('activate', function (event) {
     event.waitUntil(self.clients.claim());
 });
 
+// A push message that can carry text (the user turned this on) is shown with its text only while
+// the session on this device is alive. Without a session, or when this cannot be checked in time,
+// the neutral text from the payload is shown.
+var SESSION_CHECK_TIMEOUT = 4000;
+
+var isSessionAlive = function () {
+    var check = fetch(new URL('api/v1/McPwa/session', self.registration.scope).href, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+    })
+        .then(function (response) {
+            return response.ok;
+        })
+        .catch(function () {
+            return false;
+        });
+
+    var timeout = new Promise(function (resolve) {
+        setTimeout(function () {
+            resolve(false);
+        }, SESSION_CHECK_TIMEOUT);
+    });
+
+    return Promise.race([check, timeout]);
+};
+
 self.addEventListener('push', function (event) {
     var data = {};
 
@@ -30,7 +57,26 @@ self.addEventListener('push', function (event) {
         icon: new URL('?entryPoint=pwaIcon&size=192', self.registration.scope).href,
     };
 
-    event.waitUntil(self.registration.showNotification(title, options));
+    if (!data.genericBody) {
+        event.waitUntil(self.registration.showNotification(title, options));
+
+        return;
+    }
+
+    event.waitUntil(
+        isSessionAlive().then(function (alive) {
+            if (alive) {
+                return self.registration.showNotification(title, options);
+            }
+
+            return self.registration.showNotification(data.genericTitle || 'CRM', {
+                body: data.genericBody,
+                tag: data.tag || undefined,
+                data: {url: ''},
+                icon: options.icon,
+            });
+        })
+    );
 });
 
 self.addEventListener('notificationclick', function (event) {

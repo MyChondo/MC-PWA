@@ -1,6 +1,7 @@
 {
     "fields": {
         "pwaPushTypes": "Push Notification Types",
+        "pwaPushShowText": "Show Notification Text",
         "pwaQuietHoursEnabled": "Quiet Hours",
         "pwaQuietHoursStart": "From",
         "pwaQuietHoursEnd": "To"

@@ -12,6 +12,7 @@ use Espo\ORM\EntityManager;
 /**
  * Daily housekeeping:
  *  - removes subscriptions that keep failing (`pwaSubscriptionMaxFailures` consecutive failures, 0 = off);
+ *  - removes subscriptions of devices that have not opened the CRM for `pwaSubscriptionMaxIdleDays` days (0 = off);
  *  - removes anonymous installation records not seen for `pwaInstallationRetentionDays` days (0 = keep);
  *  - purges subscriptions that are only marked as deleted (see SubscriptionRemover);
  *  - sets the endpoint hash on old subscriptions that have none (see EndpointHashBackfill).
@@ -19,6 +20,7 @@ use Espo\ORM\EntityManager;
 class Cleanup implements JobDataLess
 {
     public const DEFAULT_MAX_FAILURES = 10;
+    public const DEFAULT_MAX_IDLE_DAYS = 7;
     public const DEFAULT_RETENTION_DAYS = 365;
 
     public function __construct(
@@ -32,10 +34,19 @@ class Cleanup implements JobDataLess
     public function run(): void
     {
         $maxFailures = $this->getInt('pwaSubscriptionMaxFailures', self::DEFAULT_MAX_FAILURES);
+        $maxIdleDays = $this->getInt('pwaSubscriptionMaxIdleDays', self::DEFAULT_MAX_IDLE_DAYS);
         $retentionDays = $this->getInt('pwaInstallationRetentionDays', self::DEFAULT_RETENTION_DAYS);
 
         if ($maxFailures > 0) {
             $this->delete('PwaSubscription', ['failureCount>=' => $maxFailures]);
+        }
+
+        // A browser in use renews its row when the CRM is opened (at most every 12 hours),
+        // so a row that was not renewed belongs to a device that is not used.
+        $idleCutoff = self::getIdleCutoff($maxIdleDays, time());
+
+        if ($idleCutoff !== null) {
+            $this->delete('PwaSubscription', ['modifiedAt<' => $idleCutoff]);
         }
 
         if ($retentionDays > 0) {
@@ -55,6 +66,14 @@ class Cleanup implements JobDataLess
         if ($hashed > 0) {
             $this->log->info("McPwa cleanup: set the endpoint hash on $hashed PwaSubscription record(s).");
         }
+    }
+
+    /**
+     * The UTC time before which a subscription that was not renewed counts as idle, or null when the rule is off.
+     */
+    public static function getIdleCutoff(int $days, int $now): ?string
+    {
+        return $days > 0 ? gmdate('Y-m-d H:i:s', $now - $days * 86400) : null;
     }
 
     private function getInt(string $param, int $default): int

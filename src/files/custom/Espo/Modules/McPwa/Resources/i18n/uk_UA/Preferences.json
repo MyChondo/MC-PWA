@@ -1,6 +1,7 @@
 {
     "fields": {
         "pwaPushTypes": "Типи push-сповіщень",
+        "pwaPushShowText": "Показувати текст сповіщень",
         "pwaQuietHoursEnabled": "Тихі години",
         "pwaQuietHoursStart": "З",
         "pwaQuietHoursEnd": "До"

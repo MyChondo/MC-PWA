@@ -13,6 +13,10 @@
             ],
             "utility": true
         },
+        "pwaPushShowText": {
+            "type": "bool",
+            "utility": true
+        },
         "pwaQuietHoursEnabled": {
             "type": "bool",
             "utility": true

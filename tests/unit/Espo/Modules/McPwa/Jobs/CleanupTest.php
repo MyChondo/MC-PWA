@@ -56,4 +56,17 @@ class CleanupTest extends TestCase
         );
         $job->run();
     }
+
+    public function testIdleCutoffIsTheGivenNumberOfDaysBack(): void
+    {
+        $now = strtotime('2026-12-28 12:00:00 UTC');
+
+        $this->assertSame('2026-12-21 12:00:00', Cleanup::getIdleCutoff(7, $now));
+        $this->assertSame('2026-12-27 12:00:00', Cleanup::getIdleCutoff(1, $now));
+    }
+
+    public function testIdleRuleIsOffForZeroDays(): void
+    {
+        $this->assertNull(Cleanup::getIdleCutoff(0, time()));
+    }
 }

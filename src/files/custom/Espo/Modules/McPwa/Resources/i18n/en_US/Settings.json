@@ -15,6 +15,7 @@
         "pwaBottomBarShowLabels": "Show Button Labels",
         "pwaBottomBarItems": "Bottom Bar Buttons",
         "pwaSubscriptionMaxFailures": "Max Delivery Failures",
+        "pwaSubscriptionMaxIdleDays": "Subscription Idle Limit (days)",
         "pwaInstallationRetentionDays": "Installation Retention (days)"
     },
     "tooltips": {
@@ -33,6 +34,7 @@
         "pwaBottomBarShowLabels": "Shows a small text label under each icon. When disabled, only icons are shown (slightly larger).",
         "pwaBottomBarItems": "Buttons of the bottom bar (max 8, 3-5 recommended). Works like the Tab List in User Interface settings: add entity tabs or custom URL buttons (label, icon, icon color, access options), reorder by drag and drop, edit URL buttons via the pencil icon.",
         "pwaSubscriptionMaxFailures": "A subscription is removed by the daily cleanup after this many failed deliveries in a row. 0 disables the removal.",
+        "pwaSubscriptionMaxIdleDays": "A subscription of a device that has not opened the CRM for this many days is removed by the daily cleanup, so a lost or unused device stops receiving notifications. The device subscribes again when the CRM is opened. 0 disables the removal.",
         "pwaInstallationRetentionDays": "Anonymous installation records not seen for this many days are removed by the daily cleanup. 0 keeps them forever."
     },
     "options": {
