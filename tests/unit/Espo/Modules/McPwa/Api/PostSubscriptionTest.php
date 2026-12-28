@@ -21,6 +21,7 @@ use stdClass;
 /**
  * - A scope-restricted OAuth token must not register a push subscription:
  *   the subscription would receive the text of all notifications of the user.
+ * - At the limit of subscriptions per user the stale row is replaced, the new one is not refused.
  * - Rows are deleted for real, and a row only marked as deleted is purged
  *   before the same endpoint subscribes again (unique endpoint hash).
  */
@@ -209,6 +210,37 @@ class PostSubscriptionTest extends TestCase
         $this->assertSame(['purge:' . $hash, 'create:' . $hash], $calls);
     }
 
+    public function testAtTheLimitTheStaleRowIsRemovedAndTheNewSubscriptionIsSaved(): void
+    {
+        $stale = $this->createStub(Entity::class);
+        $stale->method('getId')->willReturn('stale-1');
+
+        $entityManager = $this->createEntityManager(null, null, 10, [$stale]);
+        $entityManager->expects($this->once())->method('createEntity')
+            ->willReturn($this->createStub(Entity::class));
+
+        $remover = $this->createMock(SubscriptionRemover::class);
+        $remover->expects($this->once())->method('remove')->with('stale-1');
+
+        $action = $this->createAction($this->createUser(false, null), $entityManager, $remover);
+
+        $action->process($this->createRequest($this->createBody('subscribe')));
+    }
+
+    public function testBelowTheLimitNothingIsRemoved(): void
+    {
+        $entityManager = $this->createEntityManager(null, null, 9);
+        $entityManager->expects($this->once())->method('createEntity')
+            ->willReturn($this->createStub(Entity::class));
+
+        $remover = $this->createMock(SubscriptionRemover::class);
+        $remover->expects($this->never())->method('remove');
+
+        $action = $this->createAction($this->createUser(false, null), $entityManager, $remover);
+
+        $action->process($this->createRequest($this->createBody('subscribe')));
+    }
+
     /**
      * @param ?array<int, string> $scopes
      */
@@ -229,13 +261,23 @@ class PostSubscriptionTest extends TestCase
      * An entity manager whose PwaSubscription lookup returns $found and counts 0 rows.
      *
      * @param ?array<string, mixed> $expectedWhere The only lookup that must be made.
+     * @param int $count The number of rows of the user.
+     * @param Entity[] $stale The rows that the stale-row query returns.
      * @return EntityManager&\PHPUnit\Framework\MockObject\MockObject
      */
-    private function createEntityManager(?Entity $found, ?array $expectedWhere = null): EntityManager
+    private function createEntityManager(
+        ?Entity $found,
+        ?array $expectedWhere = null,
+        int $count = 0,
+        array $stale = [],
+    ): EntityManager
     {
         $select = $this->createStub(RDBSelectBuilder::class);
         $select->method('findOne')->willReturn($found);
-        $select->method('count')->willReturn(0);
+        $select->method('count')->willReturn($count);
+        $select->method('order')->willReturnSelf();
+        $select->method('limit')->willReturnSelf();
+        $select->method('find')->willReturn($stale);
 
         if ($expectedWhere !== null) {
             $repository = $this->createMock(RDBRepository::class);
