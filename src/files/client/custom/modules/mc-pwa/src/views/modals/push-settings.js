@@ -3,6 +3,38 @@
  */
 define(['views/modal'], (Dep) => {
 
+    // The time is chosen in two lists: a time input follows the language of the browser and may show AM/PM.
+    const pad = (number) => String(number).padStart(2, '0');
+
+    const buildTime = (role, value) => {
+        const [hour, minute] = /^([01]\d|2[0-3]):([0-5]\d)$/.test(value) ? value.split(':') : ['00', '00'];
+
+        const minutes = [];
+
+        for (let i = 0; i < 60; i += 5) {
+            minutes.push(pad(i));
+        }
+
+        // A value that is not a multiple of 5 stays selectable.
+        if (!minutes.includes(minute)) {
+            minutes.push(minute);
+            minutes.sort();
+        }
+
+        return {
+            role: role,
+            hourList: Array.from({length: 24}, (_, i) => ({value: pad(i), selected: pad(i) === hour})),
+            minuteList: minutes.map(it => ({value: it, selected: it === minute})),
+        };
+    };
+
+    const readTime = (el, role, fallback) => {
+        const hour = el.querySelector(`[data-role="${role}-hour"]`);
+        const minute = el.querySelector(`[data-role="${role}-minute"]`);
+
+        return hour && minute ? `${hour.value}:${minute.value}` : fallback;
+    };
+
     const TYPES = ['Assign', 'EmailReceived', 'Message', 'Note', 'MentionInPost', 'System', 'Reminder'];
 
     return class extends Dep {
@@ -21,9 +53,15 @@ define(['views/modal'], (Dep) => {
                 <strong>{{translate 'Do not disturb' category='labels'}}</strong>
             </label></div>
             <div class="form-inline margin-bottom">
-                <input type="time" class="form-control" data-role="quiet-start" value="{{quietStart}}">
-                &ndash;
-                <input type="time" class="form-control" data-role="quiet-end" value="{{quietEnd}}">
+                {{#each quietList}}
+                    {{#if separator}}&ndash;{{else}}
+                    <select class="form-control" data-role="{{role}}-hour">
+                        {{#each hourList}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+                    </select>:<select class="form-control" data-role="{{role}}-minute">
+                        {{#each minuteList}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{value}}</option>{{/each}}
+                    </select>
+                    {{/if}}
+                {{/each}}
             </div>
             <div class="text-muted small">{{translate 'quietHoursHint' category='labels'}}</div>
         `
@@ -56,8 +94,11 @@ define(['views/modal'], (Dep) => {
                     checked: selected === null || selected.includes(name),
                 })),
                 quietEnabled: !!this.preferences.pwaQuietHoursEnabled,
-                quietStart: this.preferences.pwaQuietHoursStart || '22:00',
-                quietEnd: this.preferences.pwaQuietHoursEnd || '07:00',
+                quietList: [
+                    buildTime('quiet-start', this.preferences.pwaQuietHoursStart || '22:00'),
+                    {separator: true},
+                    buildTime('quiet-end', this.preferences.pwaQuietHoursEnd || '07:00'),
+                ],
             };
         }
 
@@ -70,8 +111,8 @@ define(['views/modal'], (Dep) => {
                 // Everything selected means "the default": types added later are delivered too.
                 pwaPushTypes: types.length === TYPES.length ? null : types,
                 pwaQuietHoursEnabled: el.querySelector('[data-role="quiet-enabled"]').checked,
-                pwaQuietHoursStart: el.querySelector('[data-role="quiet-start"]').value || '22:00',
-                pwaQuietHoursEnd: el.querySelector('[data-role="quiet-end"]').value || '07:00',
+                pwaQuietHoursStart: readTime(el, 'quiet-start', '22:00'),
+                pwaQuietHoursEnd: readTime(el, 'quiet-end', '07:00'),
             };
 
             this.disableButton('save');
