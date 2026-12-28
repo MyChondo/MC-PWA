@@ -11,6 +11,7 @@ use Espo\Entities\User;
 use Espo\Modules\McPwa\Api\PostSubscription;
 use Espo\Modules\McPwa\Classes\Push\SubscriptionRemover;
 use Espo\ORM\Entity;
+use Espo\ORM\EntityCollection;
 use Espo\ORM\EntityManager;
 use Espo\ORM\Repository\RDBRepository;
 use Espo\ORM\Repository\RDBSelectBuilder;
@@ -227,6 +228,37 @@ class PostSubscriptionTest extends TestCase
         $action->process($this->createRequest($this->createBody('subscribe')));
     }
 
+    public function testAboveTheLimitEnoughRowsAreRemovedToLeaveRoomForTheNewOne(): void
+    {
+        $limitArgs = null;
+
+        $select = $this->createStub(RDBSelectBuilder::class);
+        $select->method('findOne')->willReturn(null);
+        $select->method('count')->willReturn(12);
+        $select->method('order')->willReturnSelf();
+        $select->method('limit')->willReturnCallback(function (int $offset, int $limit) use (&$limitArgs, $select) {
+            $limitArgs = [$offset, $limit];
+
+            return $select;
+        });
+        $select->method('find')->willReturn(new EntityCollection([]));
+
+        $repository = $this->createStub(RDBRepository::class);
+        $repository->method('where')->willReturn($select);
+
+        $entityManager = $this->createMock(EntityManager::class);
+        $entityManager->method('getRDBRepository')->willReturn($repository);
+        $entityManager->expects($this->once())->method('createEntity')
+            ->willReturn($this->createStub(Entity::class));
+
+        $action = $this->createAction($this->createUser(false, null), $entityManager);
+
+        $action->process($this->createRequest($this->createBody('subscribe')));
+
+        // 12 rows, the limit is 10: 3 are removed, 9 stay, the new one makes 10.
+        $this->assertSame([0, 3], $limitArgs);
+    }
+
     public function testBelowTheLimitNothingIsRemoved(): void
     {
         $entityManager = $this->createEntityManager(null, null, 9);
@@ -277,7 +309,7 @@ class PostSubscriptionTest extends TestCase
         $select->method('count')->willReturn($count);
         $select->method('order')->willReturnSelf();
         $select->method('limit')->willReturnSelf();
-        $select->method('find')->willReturn($stale);
+        $select->method('find')->willReturn(new EntityCollection($stale));
 
         if ($expectedWhere !== null) {
             $repository = $this->createMock(RDBRepository::class);
