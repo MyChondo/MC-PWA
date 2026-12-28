@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Do-not-disturb hours in the push settings are chosen in two lists (hours 00-23, minutes in steps of 5), so they are always shown in the 24-hour format. Before, the time field followed the language of the browser and could show AM/PM, which made 12:00 PM (noon) easy to take for midnight.
+
 ## 1.4.3
 
 ### Fixed
