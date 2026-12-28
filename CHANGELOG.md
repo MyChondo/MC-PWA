@@ -104,4 +104,4 @@
 
 ## 1.2.0 and earlier
 
-See the [GitHub releases](https://github.com/bshumylo/MC-PWA/releases).
+See the [GitHub releases](https://github.com/MyChondo/MC-PWA/releases).

@@ -3,7 +3,7 @@
   "packageName": "McPwa",
   "name": "PWA",
   "description": "Installable mobile/desktop app with notifications, shortcuts and anonymous statistics.",
-  "checkVersionUrl": "https://bshumylo.github.io/MC-PWA/",
+  "checkVersionUrl": "https://mychondo.github.io/MC-PWA/",
   "author": "bshumylo",
   "bundled": false,
   "acceptableVersions": [
