@@ -62,6 +62,10 @@ define(['views/settings/record/edit'], (Dep) => {
                         {name: 'pwaSubscriptionsEnabled'},
                         {name: 'pwaSubscriptionMaxFailures'},
                     ],
+                    [
+                        {name: 'pwaSubscriptionMaxIdleDays'},
+                        false,
+                    ],
                 ],
             },
         ];

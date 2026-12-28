@@ -24,6 +24,7 @@ class AfterInstall
             'pwaPushEnabled' => true,
             'pwaStatsEnabled' => false,
             'pwaSubscriptionMaxFailures' => 10,
+            'pwaSubscriptionMaxIdleDays' => 7,
             'pwaInstallationRetentionDays' => 365,
             'pwaSubscriptionsEnabled' => true,
             'pwaBottomBarEnabled' => false,

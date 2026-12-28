@@ -49,6 +49,12 @@ define(['views/modal'], (Dep) => {
             {{/each}}
             <hr>
             <div class="checkbox"><label>
+                <input type="checkbox" data-role="show-text" {{#if showText}}checked{{/if}}>
+                <strong>{{translate 'Show notification text' category='labels'}}</strong>
+            </label></div>
+            <div class="text-muted small margin-bottom">{{translate 'showTextHint' category='labels'}}</div>
+            <hr>
+            <div class="checkbox"><label>
                 <input type="checkbox" data-role="quiet-enabled" {{#if quietEnabled}}checked{{/if}}>
                 <strong>{{translate 'Do not disturb' category='labels'}}</strong>
             </label></div>
@@ -93,6 +99,7 @@ define(['views/modal'], (Dep) => {
                     label: this.getLanguage().translateOption(name, 'pwaPushTypes', 'Preferences'),
                     checked: selected === null || selected.includes(name),
                 })),
+                showText: this.preferences.pwaPushShowText === true,
                 quietEnabled: !!this.preferences.pwaQuietHoursEnabled,
                 quietList: [
                     buildTime('quiet-start', this.preferences.pwaQuietHoursStart || '22:00'),
@@ -110,6 +117,7 @@ define(['views/modal'], (Dep) => {
             const value = {
                 // Everything selected means "the default": types added later are delivered too.
                 pwaPushTypes: types.length === TYPES.length ? null : types,
+                pwaPushShowText: el.querySelector('[data-role="show-text"]').checked,
                 pwaQuietHoursEnabled: el.querySelector('[data-role="quiet-enabled"]').checked,
                 pwaQuietHoursStart: readTime(el, 'quiet-start', '22:00'),
                 pwaQuietHoursEnd: readTime(el, 'quiet-end', '07:00'),

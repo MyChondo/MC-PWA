@@ -20,6 +20,17 @@ class UserPreferences
         private Config $config,
     ) {}
 
+    /**
+     * Whether the user chose to see the text of notifications on the device. Off by default:
+     * a CRM notification can hold personal data, and a locked screen shows it to anyone.
+     */
+    public function showText(User $user): bool
+    {
+        $preferences = $this->entityManager->getEntityById('Preferences', $user->getId());
+
+        return $preferences !== null && $preferences->get('pwaPushShowText') === true;
+    }
+
     public function isAllowed(User $user, string $type, ?DateTimeImmutable $now = null): bool
     {
         $preferences = $this->entityManager->getEntityById('Preferences', $user->getId());

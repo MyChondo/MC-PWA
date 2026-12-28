@@ -11,6 +11,7 @@ use Espo\Core\AclManager;
 use Espo\Core\Utils\Log;
 use Espo\Entities\User;
 use Espo\Modules\McPwa\Classes\Push\Dispatcher;
+use Espo\Modules\McPwa\Classes\Push\PayloadPrivacy;
 use Espo\Modules\McPwa\Classes\Push\UserPreferences;
 use Espo\Modules\McPwa\Classes\Text;
 use Espo\ORM\Entity;
@@ -58,6 +59,7 @@ class SendReminderPush implements JobDataLess
         private Log $log,
         private InjectableFactory $injectableFactory,
         private AclManager $aclManager,
+        private PayloadPrivacy $payloadPrivacy,
     ) {}
 
     public function run(): void
@@ -138,7 +140,7 @@ class SendReminderPush implements JobDataLess
 
             try {
                 $payload = json_encode(
-                    $this->buildPayload($reminder, $user),
+                    $this->payloadPrivacy->apply($this->buildPayload($reminder, $user), $user),
                     JSON_UNESCAPED_UNICODE
                 );
             } catch (\Throwable $e) {

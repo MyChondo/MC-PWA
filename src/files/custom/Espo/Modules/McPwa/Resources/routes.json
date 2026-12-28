@@ -1,5 +1,10 @@
 [
     {
+        "route": "/McPwa/session",
+        "method": "get",
+        "actionClassName": "Espo\\Modules\\McPwa\\Api\\GetSession"
+    },
+    {
         "route": "/McPwa/subscription",
         "method": "post",
         "actionClassName": "Espo\\Modules\\McPwa\\Api\\PostSubscription"

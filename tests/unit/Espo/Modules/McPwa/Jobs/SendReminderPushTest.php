@@ -10,6 +10,7 @@ use Espo\Core\Utils\Language;
 use Espo\Core\Utils\Log;
 use Espo\Entities\User;
 use Espo\Modules\McPwa\Classes\Push\Dispatcher;
+use Espo\Modules\McPwa\Classes\Push\PayloadPrivacy;
 use Espo\Modules\McPwa\Classes\Push\UserPreferences;
 use Espo\Modules\McPwa\Jobs\SendReminderPush;
 use Espo\ORM\Entity;
@@ -199,6 +200,9 @@ class SendReminderPushTest extends TestCase
         $factory = $this->createStub(InjectableFactory::class);
         $factory->method('create')->willReturn($writer);
 
+        $privacy = $this->createStub(PayloadPrivacy::class);
+        $privacy->method('apply')->willReturnArgument(0);
+
         return new SendReminderPush(
             $config,
             $entityManager,
@@ -208,6 +212,7 @@ class SendReminderPushTest extends TestCase
             $log ?? $this->createStub(Log::class),
             $factory,
             $this->createStub(AclManager::class),
+            $privacy,
         );
     }
 }

@@ -16,7 +16,7 @@ class AfterUninstall
         'pwaPushExtraHosts', 'pwaStatsEnabled', 'pwaSubscriptionsEnabled',
         'pwaBottomBarEnabled', 'pwaBottomBarShowLabels', 'pwaBottomBarItems',
         'pwaVapidPublicKey', 'pwaVapidPrivateKey', 'pwaReminderPushCheckedAt',
-        'pwaSubscriptionMaxFailures', 'pwaInstallationRetentionDays',
+        'pwaSubscriptionMaxFailures', 'pwaSubscriptionMaxIdleDays', 'pwaInstallationRetentionDays',
     ];
 
     public function run(Container $container)

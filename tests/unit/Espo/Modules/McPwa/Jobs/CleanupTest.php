@@ -56,4 +56,43 @@ class CleanupTest extends TestCase
         );
         $job->run();
     }
+
+    public function testIdleCutoffIsTheGivenNumberOfDaysBack(): void
+    {
+        $now = strtotime('2026-12-28 12:00:00 UTC');
+
+        $this->assertSame('2026-12-21 12:00:00', Cleanup::getIdleCutoff(7, $now));
+        $this->assertSame('2026-12-27 12:00:00', Cleanup::getIdleCutoff(1, $now));
+    }
+
+    public function testIdleRuleIsOffForZeroDays(): void
+    {
+        $this->assertNull(Cleanup::getIdleCutoff(0, time()));
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, bool}>
+     */
+    public static function renewProvider(): array
+    {
+        return [
+            'all on' => [['pwaEnabled' => true, 'pwaPushEnabled' => true, 'pwaSubscriptionsEnabled' => true], true],
+            'subscriptions setting never saved' => [['pwaEnabled' => true, 'pwaPushEnabled' => true], true],
+            'subscriptions off' => [['pwaEnabled' => true, 'pwaPushEnabled' => true, 'pwaSubscriptionsEnabled' => false], false],
+            'push off' => [['pwaEnabled' => true, 'pwaPushEnabled' => false], false],
+            'pwa off' => [['pwaEnabled' => false, 'pwaPushEnabled' => true], false],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $values
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('renewProvider')]
+    public function testIdleRuleIsSkippedWhileDevicesCannotRenew(array $values, bool $expected): void
+    {
+        $config = $this->createStub(Config::class);
+        $config->method('get')->willReturnCallback(fn (string $name) => $values[$name] ?? null);
+
+        $this->assertSame($expected, Cleanup::canDevicesRenew($config));
+    }
 }

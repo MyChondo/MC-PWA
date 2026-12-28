@@ -7,6 +7,7 @@ use Espo\Core\Job\Job\Data;
 use Espo\Entities\User;
 use Espo\Modules\McPwa\Classes\Push\Dispatcher;
 use Espo\Modules\McPwa\Classes\Push\PayloadBuilder;
+use Espo\Modules\McPwa\Classes\Push\PayloadPrivacy;
 use Espo\Modules\McPwa\Classes\Push\UserPreferences;
 use Espo\ORM\EntityManager;
 
@@ -21,6 +22,7 @@ class SendPushNotification implements Job
         private PayloadBuilder $payloadBuilder,
         private Dispatcher $dispatcher,
         private UserPreferences $userPreferences,
+        private PayloadPrivacy $payloadPrivacy,
     ) {}
 
     public function run(Data $data): void
@@ -65,7 +67,7 @@ class SendPushNotification implements Job
             ->find();
 
         $payload = json_encode(
-            $this->payloadBuilder->build($notification, $user),
+            $this->payloadPrivacy->apply($this->payloadBuilder->build($notification, $user), $user),
             JSON_UNESCAPED_UNICODE
         );
 

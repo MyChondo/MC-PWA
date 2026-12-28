@@ -52,6 +52,9 @@
         "pwaSubscriptionMaxFailures": {
             "level": "admin"
         },
+        "pwaSubscriptionMaxIdleDays": {
+            "level": "admin"
+        },
         "pwaInstallationRetentionDays": {
             "level": "admin"
         },

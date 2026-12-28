@@ -99,9 +99,14 @@
     var subscribeInProgress = false;
     var retries = 0;
     var subscribedUserId = null;
+    var lastSavedAt = 0;
+    var lastRenewAttemptAt = 0;
 
     var MAX_RETRIES = 3;
     var RETRY_DELAY = 60000;
+    var RENEW_INTERVAL = 12 * 3600 * 1000;
+    var RENEW_CHECK_INTERVAL = 3600 * 1000;
+    var RENEW_MIN_GAP = 5 * 60 * 1000;
 
     var isStandalone = function () {
         return window.matchMedia('(display-mode: standalone)').matches ||
@@ -300,6 +305,7 @@
                     if (response.ok) {
                         pushDone = true;
                         subscribedUserId = auth.userId;
+                        lastSavedAt = Date.now();
 
                         return;
                     }
@@ -382,6 +388,27 @@
             });
     };
 
+    var renewIfDue = function (registration) {
+        var now = Date.now();
+
+        // A failed renewal is tried again at the next trigger: only a success moves lastSavedAt.
+        // Attempts are at least a few minutes apart, whatever the number of triggers.
+        if (
+            !auth.loggedIn ||
+            subscribeInProgress ||
+            now - lastSavedAt < RENEW_INTERVAL ||
+            now - lastRenewAttemptAt < RENEW_MIN_GAP
+        ) {
+            return;
+        }
+
+        lastRenewAttemptAt = now;
+        pushDone = false;
+        retries = 0;
+
+        subscribeToPush(registration);
+    };
+
     var watchAuth = function (registration) {
         window.addEventListener('mc-pwa:logout', function () {
             unsubscribeOnLogout(registration);
@@ -394,8 +421,25 @@
                 retries = 0;
             }
 
+            // The same user signs in again on a page that stayed open (the session ended, the page was not
+            // reloaded): the subscription is sent again if it was not sent for a while.
+            renewIfDue(registration);
+
             subscribeToPush(registration);
         });
+
+        // A page can stay open for days. The server removes a subscription that was not renewed for a week,
+        // so an open page sends it again about twice a day (the server does not write an unchanged record
+        // more often than that).
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                renewIfDue(registration);
+            }
+        });
+
+        window.setInterval(function () {
+            renewIfDue(registration);
+        }, RENEW_CHECK_INTERVAL);
 
         // The permission can also be given later in the browser's site settings.
         if (navigator.permissions && navigator.permissions.query) {
