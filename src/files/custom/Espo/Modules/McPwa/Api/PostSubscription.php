@@ -24,6 +24,9 @@ use Espo\ORM\EntityManager;
  */
 class PostSubscription implements Action
 {
+    /** Set on the user by the Login as User extension while an administrator acts as another user. */
+    private const LOGIN_AS_USER_ACTOR_ATTRIBUTE = 'loginAsUserActorId';
+
     private const MAX_SUBSCRIPTIONS_PER_USER = 10;
     private const MAX_ENDPOINT_LENGTH = 2000;
 
@@ -57,6 +60,18 @@ class PostSubscription implements Action
         // notifications of the user through its own push subscription.
         if (EffectiveAdmin::hasRestrictedScopes($this->user)) {
             throw new Forbidden('Not allowed for a scope-restricted token.');
+        }
+
+        // An administrator who acts as another user through the Login as User extension must not
+        // bind the browser to that user. The subscription of the administrator would be replaced by
+        // one for the other user (409 and re-subscribe in the browser), which leaves a dead row for
+        // each side and sends the other user's notifications to this browser. The browser keeps its
+        // own subscription and nothing is stored or removed until the administrator is back.
+        // The attribute is set by that extension; without it the value is always empty.
+        $actorId = $this->user->get(self::LOGIN_AS_USER_ACTOR_ATTRIBUTE);
+
+        if (is_string($actorId) && $actorId !== '') {
+            return ResponseComposer::json(['success' => true, 'skipped' => true]);
         }
 
         $body = $request->getParsedBody();
