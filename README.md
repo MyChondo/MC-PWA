@@ -4,7 +4,7 @@
 
 English · [Українська](README.uk.md)
 
-Version **1.4.2** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
+Version **1.4.3** · EspoCRM **≥ 10.0.0** · PHP **≥ 8.3** · AGPL-3.0
 
 <img width="1200" alt="PWA features: installable app, push notifications, and bottom navigation" src="docs/images/mc-pwa-cover.png" />
 
@@ -30,7 +30,7 @@ In EspoCRM the extension is named **PWA** (since 1.4.0; before it was "MC PWA").
 
 ## Installation
 
-1. Download `mc-pwa-1.4.2.zip` from [Releases](../../releases/latest). Do not use the automatic "Source code (zip)" file: it cannot be installed.
+1. Download `mc-pwa-1.4.3.zip` from [Releases](../../releases/latest). Do not use the automatic "Source code (zip)" file: it cannot be installed.
 2. In EspoCRM open **Administration → Extensions → Upload**, choose the ZIP, then click **Install**. The installer rebuilds the system itself. Run **Administration → Rebuild** only if something looks wrong.
 3. Open **Administration → PWA → PWA Settings**. Turn on PWA and, if you want them, push notifications and the bottom navigation bar.
 
@@ -48,6 +48,7 @@ The push keys (VAPID) are created automatically during installation. The private
    - Since **1.4.0** an upgrade keeps the push subscriptions and the installation statistics. Older versions deleted them on every upgrade.
    - **1.4.1**: no manual steps. From this version the administration panel shows a notification when a new version of PWA is available (see below).
    - **1.4.2**: no manual steps. A device at the limit of 10 push subscriptions can subscribe again: the stale subscriptions are replaced.
+   - **1.4.3**: no manual steps. Logging in as another user (Login as User) no longer moves the push subscription of the administrator's browser to that user. Optional cleanup: delete the old dead rows in Administration → PWA Push Subscriptions; people subscribe again when they open the CRM.
 
 **Update notifications.** Since 1.4.1 EspoCRM checks for new versions of PWA, as for official extensions. Once a day the server requests `https://mychondo.github.io/MC-PWA/release/latest/?name=PWA`. When a newer version is released, the administration panel shows "New PWA version … is available". The request sends only the extension name; GitHub sees the IP address of your server. The check uses two EspoCRM settings in **Administration → Notifications**: **System notifications in administration panel** and **Show notification when new versions of extensions are available**. Both are on by default. Turn off the second one to stop the check. The check starts after you install 1.4.1; the first notification comes with the next release after it.
 

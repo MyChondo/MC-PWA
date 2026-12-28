@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.4.3
+
 ### Fixed
 - While an administrator acts as another user (Login as User extension), the browser's push subscription is no longer moved to that user. Before, each switch replaced the administrator's subscription with one for the other user and back, which left a dead row on each side and sent the other user's notifications to the administrator's browser. Now the server skips the request in this state; the browser keeps its own subscription.
 
