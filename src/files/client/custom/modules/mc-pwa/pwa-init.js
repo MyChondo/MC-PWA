@@ -100,11 +100,13 @@
     var retries = 0;
     var subscribedUserId = null;
     var lastSavedAt = 0;
+    var lastRenewAttemptAt = 0;
 
     var MAX_RETRIES = 3;
     var RETRY_DELAY = 60000;
     var RENEW_INTERVAL = 12 * 3600 * 1000;
     var RENEW_CHECK_INTERVAL = 3600 * 1000;
+    var RENEW_MIN_GAP = 5 * 60 * 1000;
 
     var isStandalone = function () {
         return window.matchMedia('(display-mode: standalone)').matches ||
@@ -387,10 +389,20 @@
     };
 
     var renewIfDue = function (registration) {
-        if (!auth.loggedIn || !pushDone || Date.now() - lastSavedAt < RENEW_INTERVAL) {
+        var now = Date.now();
+
+        // A failed renewal is tried again at the next trigger: only a success moves lastSavedAt.
+        // Attempts are at least a few minutes apart, whatever the number of triggers.
+        if (
+            !auth.loggedIn ||
+            subscribeInProgress ||
+            now - lastSavedAt < RENEW_INTERVAL ||
+            now - lastRenewAttemptAt < RENEW_MIN_GAP
+        ) {
             return;
         }
 
+        lastRenewAttemptAt = now;
         pushDone = false;
         retries = 0;
 
