@@ -259,6 +259,32 @@ class PostSubscriptionTest extends TestCase
         $this->assertSame([0, 3], $limitArgs);
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function actionProvider(): array
+    {
+        return ['subscribe' => ['subscribe'], 'unsubscribe' => ['unsubscribe']];
+    }
+
+    #[DataProvider('actionProvider')]
+    public function testNothingIsStoredOrRemovedWhileLoggedInAsAnotherUser(string $action): void
+    {
+        $entityManager = $this->createMock(EntityManager::class);
+        $entityManager->expects($this->never())->method('getRDBRepository');
+        $entityManager->expects($this->never())->method('createEntity');
+        $entityManager->expects($this->never())->method('saveEntity');
+
+        $remover = $this->createMock(SubscriptionRemover::class);
+        $remover->expects($this->never())->method('remove');
+
+        $postSubscription = $this->createAction($this->createUser(true, null, 'admin-1'), $entityManager, $remover);
+
+        $response = $postSubscription->process($this->createRequest($this->createBody($action)));
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
     public function testBelowTheLimitNothingIsRemoved(): void
     {
         $entityManager = $this->createEntityManager(null, null, 9);
@@ -276,7 +302,7 @@ class PostSubscriptionTest extends TestCase
     /**
      * @param ?array<int, string> $scopes
      */
-    private function createUser(bool $isAdmin, ?array $scopes): User
+    private function createUser(bool $isAdmin, ?array $scopes, ?string $actorId = null): User
     {
         $user = $this->createStub(User::class);
         $user->method('getId')->willReturn('user-1');
@@ -284,7 +310,11 @@ class PostSubscriptionTest extends TestCase
         $user->method('isPortal')->willReturn(false);
         $user->method('isRegular')->willReturn(!$isAdmin);
         $user->method('isAdmin')->willReturn($isAdmin);
-        $user->method('get')->willReturnCallback(fn (string $name) => $name === 'scopes' ? $scopes : null);
+        $user->method('get')->willReturnCallback(fn (string $name) => match ($name) {
+            'scopes' => $scopes,
+            'loginAsUserActorId' => $actorId,
+            default => null,
+        });
 
         return $user;
     }
