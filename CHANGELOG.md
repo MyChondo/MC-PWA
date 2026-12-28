@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.4.2
+
+### Fixed
+- A user at the limit of 10 push subscriptions can subscribe again. Before, the server answered 403 "Subscription limit reached" and the device got no push messages. Each reinstall of the app or cleared browser data left a dead subscription behind that was removed only after 10 failed deliveries in a row. Now the new subscription replaces the stale ones: first those that failed, then those that the browser has not renewed for the longest time.
+
 ## 1.4.1
 
 ### Added

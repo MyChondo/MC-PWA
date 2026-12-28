@@ -158,7 +158,7 @@ class PostSubscription implements Action
             ->count();
 
         if ($count >= self::MAX_SUBSCRIPTIONS_PER_USER) {
-            throw new Forbidden('Subscription limit reached.');
+            $this->removeStaleSubscriptions($userId, $count - self::MAX_SUBSCRIPTIONS_PER_USER + 1);
         }
 
         // A row marked as deleted still holds the unique endpoint hash.
@@ -176,6 +176,27 @@ class PostSubscription implements Action
             'createdAt' => $now,
             'modifiedAt' => $now,
         ]);
+    }
+
+    /**
+     * A reinstalled app or cleared site data gives the browser a new endpoint, and the old row
+     * stays until delivery fails many times. At the limit, the rows that are least likely to
+     * belong to a device in use are removed instead of refusing the new subscription: first
+     * those that failed the most, then those that the browser has not renewed for the longest
+     * time (a browser in use renews its row on page load, see REFRESH_INTERVAL).
+     */
+    private function removeStaleSubscriptions(string $userId, int $number): void
+    {
+        $stale = $this->entityManager
+            ->getRDBRepository('PwaSubscription')
+            ->where(['userId' => $userId])
+            ->order([['failureCount', 'DESC'], ['modifiedAt', 'ASC']])
+            ->limit(0, $number)
+            ->find();
+
+        foreach ($stale as $subscription) {
+            $this->remover->remove($subscription->getId());
+        }
     }
 
     private function unsubscribe(string $endpoint): void
