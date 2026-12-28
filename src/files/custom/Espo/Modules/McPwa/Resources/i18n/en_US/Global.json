@@ -25,7 +25,7 @@
         "pushSettingsSaved": "Push notification settings saved.",
         "Notification types": "Notification types",
         "Show notification text": "Show the text of notifications on all my devices",
-        "showTextHint": "Off by default: a push message only says \"New notification\". When on, the text is shown on all your devices while you are signed in there.",
+        "showTextHint": "Off by default: a push message only says \"New notification\". When on, the text is shown on all your devices while you are signed in there, also on a locked screen.",
         "showTextHelpTitle": "Hide the text on a locked phone",
         "showTextHelpAndroid": "Settings → Notifications → Notifications on lock screen → hide sensitive content.",
         "showTextHelpIphone": "Settings → Notifications → Show Previews → When Unlocked.",
